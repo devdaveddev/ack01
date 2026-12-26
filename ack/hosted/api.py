@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .. import context
 from ..context import ContextError, build_from_sources, parse_github
+from . import keepalive
 from .db import Agent, Event, Handoff, Vote, database_url, make_engine, make_sessions
 from .safe_fetch import SafeOpener, check_url
 
@@ -164,7 +165,7 @@ def serialize_event(event: Event, agent_name: str) -> dict:
 def create_app(url: str | None = None) -> FastAPI:
     engine = make_engine(url or database_url())
     sessions: sessionmaker[Session] = make_sessions(engine)
-    app = FastAPI(title="Ack01", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Ack01", docs_url=None, redoc_url=None, openapi_url=None, lifespan=keepalive.lifespan)
     app.state.engine = engine
     # One shared live run: every visitor watches the same two agents. ACK_DUO_PACE=0 turns the narration pauses off.
     duo = app.state.duo = Duo(pace=float(os.environ.get("ACK_DUO_PACE", "1.0"))) if Duo else None

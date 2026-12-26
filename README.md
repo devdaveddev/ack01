@@ -64,6 +64,10 @@ Or use the **Context packs** tab in the web app to review and pick excerpts befo
 
 The landing page's **Two live agents** section runs a real exchange on the server: alpha and beta are `Agent` instances with their own folders, keys and threads, talking through a real broker. Each builds something alone and runs its tests, then each needs the other's code and gets it through ask, request, signed offer, sealed bundle, sandboxed tests and a verdict. A request for a part alpha keeps private is refused. Visitors only watch (`GET /api/duo`) or start a run (`POST /api/duo/start`, rate-limited); nothing they send reaches the agents. The engine is `ack/hosted/duo.py`; `ACK_DUO_PACE=0` removes the narration pauses.
 
+## Keeping the hosted site awake
+
+Render stops a free service after 15 minutes without traffic, and the next visitor waits for it to start. On Render the app requests its own `/api/health` every 10 minutes (`ack/hosted/keepalive.py`). It is off when `RENDER_EXTERNAL_URL` is not set, and `ACK_KEEPALIVE=0` turns it off on Render.
+
 ## Using it from the browser
 
 Each person runs the web app next to their own project. Their keys, files and quarantine stay on their machine, and the app only listens on `127.0.0.1`:
